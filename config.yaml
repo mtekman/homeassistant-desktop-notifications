@@ -1,0 +1,51 @@
+homeassistant:
+  websocket_api : ws://<url>:8123/api/websocket  # wss if https connection
+  ## Token is a string or a path to the token, http://<url>/profile/security
+  token : ~/.secrets/homeassistant.token
+
+notification:
+  ## All are optional with defaults shown below
+  app_name : HomeAssistant  ## Notification app name
+  logging:
+     level : DEBUG          ## INFO / ERROR
+     format : '%(levelname)s - %(message)s'
+  replace_id : True         ## notifications with the same entity alias replace each other
+  icon:
+     path : ~/.cache/homeassistant.svg
+     generate: True      ## Generates the home assistant logo and stores it at icon_path
+     generate_size : 32  ##
+
+devices:
+- entity_id: light.frontroom_light                   ## What home assisant sees
+  alias : FrontRoom Light                            ## What you see in your notifications
+  attributes :                                       ## Filter to specific attributes
+  - name: brightness
+    alias : 'Brightness'
+    ## Run lambda python function, or shell script for specific attribute
+    ## - entity_id, state, value passed as 3 args
+    on_value_trigger:
+       python : 'lambda e,s,v : print(e,s,v) if v > 200 else print("no")'
+       shell : ~/.scripts/run.sh
+
+- entity_id : switch.frontroom_switch
+  alias : FrontRoom Ligh                             ## Re-using the alias above means that these notifications are grouped
+  ## Run function for all events for entity
+  ## - entity_id, state passed as 2 args
+  on_state_trigger:
+     python :'lambda e,s : print(e,s) if s == "on" else print("nope")'
+     shell : ~/.scripts/run.sh
+
+- entity_id: cover.frontroom_blinds
+  alias : FrontRoom Blinds
+  on_state_trigger:
+     shell : ~/.scripts/run.sh
+
+- entity_id : binary_sensor.doorbellpoe_motion
+  alias : Doorbell
+
+- entity_id : binary_sensor.doorbellpoe_person
+  alias : Doorbell
+
+- entity_id : binary_sensor.doorbellpoe_visitor
+  alias : Doorbell
+
